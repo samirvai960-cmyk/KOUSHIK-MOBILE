@@ -10,7 +10,7 @@ let auth,db,pub,rows=[],day=today();
 const phoneOk=p=>/^[6-9]\d{9}$/.test(p);
 function home(){show(`<div class="band"><h2>কৌশিক মোবাইল শোরুম</h2></div><p><img class="me" src="${ME}"></p>${logo}<h3>🎁 স্ক্র্যাচ করুন, ভাগ্য পরীক্ষা করুন!</h3><button onclick="entry()">Scratch Card Start Now</button><a class="own" href="#" onclick="owner()">Owner Login</a>`)}
 function entry(){let s;try{s=JSON.parse(localStorage.km)}catch(e){}
- 
+ if(s&&s.day==today())return card(s);
  show(`${logo}<h3>আপনার তথ্য দিন</h3><input id="n" placeholder="নাম" maxlength="60"><input id="p" type="tel" placeholder="১০ সংখ্যার ফোন নাম্বার" maxlength="10"><input id="a" placeholder="অ্যাড্রেস" maxlength="150"><p>📅 ${new Date().toLocaleString('en-IN')}</p><button id="go" onclick="play()">স্ক্র্যাচ কার্ড খুলুন</button>${back}`)}
 async function play(){const name=val('n'),phone=val('p'),address=val('a');
  if(!name||!address||!phoneOk(phone))return alert('নাম, সঠিক ফোন নাম্বার ও অ্যাড্রেস দিন');
@@ -19,6 +19,7 @@ async function play(){const name=val('n'),phone=val('p'),address=val('a');
  $('go').disabled=true;
  try{await pub.collection('plays').doc(phone+'_'+d).set({...x,ts:firebase.firestore.FieldValue.serverTimestamp()})}
  catch(e){$('go').disabled=false;return alert(e.code=='permission-denied'?'এই নাম্বারে আজ খেলা হয়ে গেছে। কাল আবার আসুন।':'ইন্টারনেট বা সেটআপ সমস্যা: '+e.message)}
+ try{localStorage.km=JSON.stringify(x)}catch(e){} card(x)}
 function card(x){show(`${logo}<h3>আঙুল দিয়ে ঘষুন</h3><div id="box">${x.gift?`<b>🎉 অভিনন্দন!</b><img src="${G[x.gift]||LOGO}"><b>${esc(x.gift)}</b>`:'<span style="font-size:50px">🍀</span><b>Better luck next time</b><span>পরের বারে আবার চেষ্টা করুন</span>'}<canvas width="270" height="270"></canvas></div><p>কুপন নং: <b>${x.coupon}</b><br>গিফট পেলে দোকানে এই স্ক্রিন দেখান</p>${back}`);
  const c=document.querySelector('canvas'),g=c.getContext('2d');g.fillStyle='#aaa';g.fillRect(0,0,270,270);g.fillStyle='#4a1205';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('SCRATCH HERE',135,143);g.globalCompositeOperation='destination-out';
  c.onpointerdown=c.onpointermove=e=>{if(!e.buttons)return;const b=c.getBoundingClientRect();g.beginPath();g.arc((e.clientX-b.left)*270/b.width,(e.clientY-b.top)*270/b.height,22,0,7);g.fill()};
