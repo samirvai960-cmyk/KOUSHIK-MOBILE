@@ -10,7 +10,7 @@ let auth,db,pub,rows=[],day=today();
 const phoneOk=p=>/^[6-9]\d{9}$/.test(p);
 function home(){show(`<div class="band"><h2>কৌশিক মোবাইল শোরুম</h2></div><p><img class="me" src="${ME}"></p>${logo}<h3>🎁 স্ক্র্যাচ করুন, ভাগ্য পরীক্ষা করুন!</h3><button onclick="entry()">Scratch Card Start Now</button><a class="own" href="#" onclick="owner()">Owner Login</a>`)}
 function entry(){let s;try{s=JSON.parse(localStorage.km)}catch(e){}
- if(s&&s.day==today())return card(s);
+ 
  show(`${logo}<h3>আপনার তথ্য দিন</h3><input id="n" placeholder="নাম" maxlength="60"><input id="p" type="tel" placeholder="১০ সংখ্যার ফোন নাম্বার" maxlength="10"><input id="a" placeholder="অ্যাড্রেস" maxlength="150"><p>📅 ${new Date().toLocaleString('en-IN')}</p><button id="go" onclick="play()">স্ক্র্যাচ কার্ড খুলুন</button>${back}`)}
 async function play(){const name=val('n'),phone=val('p'),address=val('a');
  if(!name||!address||!phoneOk(phone))return alert('নাম, সঠিক ফোন নাম্বার ও অ্যাড্রেস দিন');
