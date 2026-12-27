@@ -6,7 +6,7 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/config/owner).data.uid == request.auth.uid;
     }
     match /config/owner {
-      allow get: if request.auth != null;
+      allow get: if true;
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
     }
     match /plays/{id} {
