@@ -1,13 +1,26 @@
 // ===== FIREBASE CONFIG: নিচের লাইনটা আপনার কোড দিয়ে বদলান =====
 const firebaseConfig = {apiKey:"AIzaSyAb71OpEL5Wo-9OfqJGmR75BWiR92LkmHE",authDomain:"koushik-mobile.firebaseapp.com",projectId:"koushik-mobile",storageBucket:"koushik-mobile.firebasestorage.app",messagingSenderId:"211055449557",appId:"1:211055449557:web:08008b043ff2165b53195c"};
-// ===============================================================
-const G={'নেকব্যান্ড':'neckband.png','ল্যাপটপ ব্যাগ':'bag.png','ননস্টিক কড়াই':'cookware.png'},LOGO='logo.png',ME='photo.png';
-const $=i=>document.getElementById(i),val=i=>$(i).value.trim(),show=h=>$('v').innerHTML=h;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const today=()=>Math.floor((Date.now()+19800000)/864e5),iso=d=>new Date(d*864e5).toISOString().slice(0,10);
-const logo=`<img class="lg" src="${LOGO}">`,back='<p><a href="#" onclick="home()">← প্রথম পেজ</a></p>';
-let auth,db,pub,rows=[],day=today();
-const phoneOk=p=>/^[6-9]\d{9}$/.test(p);
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAb71OpEL5Wo-9OfqJGmR75BWiR92LkmHE",
+  authDomain: "koushik-mobile.firebaseapp.com",
+  projectId: "koushik-mobile",
+  storageBucket: "koushik-mobile.firebasestorage.app",
+  messagingSenderId: "211055449557",
+  appId: "1:211055449557:web:c82ff225c8b8cb8f53195c",
+  measurementId: "G-FPL7PVQ1X0"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 function home(){show(`<div class="band"><h2>কৌশিক মোবাইল শোরুম</h2></div><p><img class="me" src="${ME}"></p>${logo}<h3>🎁 স্ক্র্যাচ করুন, ভাগ্য পরীক্ষা করুন!</h3><button onclick="entry()">Scratch Card Start Now</button><a class="own" href="#" onclick="owner()">Owner Login</a>`)}
 function entry(){let s;try{s=JSON.parse(localStorage.km)}catch(e){}
  
