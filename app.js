@@ -19,7 +19,6 @@ async function play(){const name=val('n'),phone=val('p'),address=val('a');
  $('go').disabled=true;
  try{await pub.collection('plays').doc(phone+'_'+d).set({...x,ts:firebase.firestore.FieldValue.serverTimestamp()})}
  catch(e){$('go').disabled=false;return alert(e.code=='permission-denied'?'এই নাম্বারে আজ খেলা হয়ে গেছে। কাল আবার আসুন।':'ইন্টারনেট বা সেটআপ সমস্যা: '+e.message)}
- try{localStorage.km=JSON.stringify(x)}catch(e){} card(x)}
 function card(x){show(`${logo}<h3>আঙুল দিয়ে ঘষুন</h3><div id="box">${x.gift?`<b>🎉 অভিনন্দন!</b><img src="${G[x.gift]||LOGO}"><b>${esc(x.gift)}</b>`:'<span style="font-size:50px">🍀</span><b>Better luck next time</b><span>পরের বারে আবার চেষ্টা করুন</span>'}<canvas width="270" height="270"></canvas></div><p>কুপন নং: <b>${x.coupon}</b><br>গিফট পেলে দোকানে এই স্ক্রিন দেখান</p>${back}`);
  const c=document.querySelector('canvas'),g=c.getContext('2d');g.fillStyle='#aaa';g.fillRect(0,0,270,270);g.fillStyle='#4a1205';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('SCRATCH HERE',135,143);g.globalCompositeOperation='destination-out';
  c.onpointerdown=c.onpointermove=e=>{if(!e.buttons)return;const b=c.getBoundingClientRect();g.beginPath();g.arc((e.clientX-b.left)*270/b.width,(e.clientY-b.top)*270/b.height,22,0,7);g.fill()};
