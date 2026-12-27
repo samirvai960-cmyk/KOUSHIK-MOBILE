@@ -50,8 +50,7 @@ async function sign(isNew){const p=val('p'),w=$('w').value;if(!phoneOk(p))return
   if(!await isOwner())throw Error('এটা Owner অ্যাকাউন্ট নয়');dash()}
  catch(e){await auth.signOut();alert('হলো না। নাম্বার/পাসওয়ার্ড ও Firebase সেটআপ দেখুন।\n'+(e.code||e.message))}}
 async function start(){try{if(!await hasOwner())return owner()}catch(e){return owner()}home()}
-async function dash(){try{const q=await db.collection('plays').where('day','==',day).get();rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts)}catch(e){return alert(e.message)}
- const won=rows.filter(r=>r.gift);
+
  show(`${logo}<h3>কৌশিক মোবাইল শোরুম — রিপোর্ট<br>${iso(day)}</h3><input class="no" type="date" value="${iso(day)}" onchange="if(this.value){day=Date.parse(this.value)/864e5;dash()}">
  <div class="st"><div><b>${rows.length}</b><br>স্ক্যান</div><div><b>${won.length}</b><br>গিফট</div><div><b>${rows.length-won.length}</b><br>পায়নি</div></div><p>${Object.keys(G).map(k=>k+': '+won.filter(r=>r.gift==k).length).join(' · ')}</p>
  <table><tr><th>সময়</th><th>নাম / ফোন / ঠিকানা</th><th>কুপন</th><th>গিফট</th><th class="no"></th></tr>${rows.map((r,i)=>`<tr><td>${r.ts.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.address)}</td><td>${esc(r.coupon)}</td><td>${esc(r.gift)||'—'}</td><td class="no"><button onclick="edit(${i})">✏️</button><button onclick="del(${i})">🗑️</button></td></tr>`).join('')}</table>
