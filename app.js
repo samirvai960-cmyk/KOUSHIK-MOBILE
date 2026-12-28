@@ -16,8 +16,11 @@ async function play(){const name=val('n'),phone=val('p'),address=val('a');
  const r=crypto.getRandomValues(new Uint32Array(3)),k=Object.keys(G),d=today();
  const x={name,phone,address,day:d,gift:r[0]%10==0?k[r[1]%3]:'',coupon:'KM-'+(100000+r[2]%900000)};
  $('go').disabled=true;
- try{await pub.collection('plays').doc(phone+'_'+d).set({...x,ts:firebase.firestore.FieldValue.serverTimestamp()})}
- catch(e){$('go').disabled=false;$('msg').textContent=e.code=='permission-denied'?'❌ এই নাম্বার আজ একবার ব্যবহার হয়ে গেছে। কাল আবার চেষ্টা করুন।':'ইন্টারনেট বা সেটআপ সমস্যা: '+e.message;return}
+ const num=pub.doc('numbers/'+phone),ts=firebase.firestore.FieldValue.serverTimestamp();
+ try{await pub.runTransaction(async t=>{const o=await t.get(num);
+   if(o.exists&&Date.now()-o.data().ts.toMillis()<864e5)throw{code:'used'};
+   t.set(num,{ts});t.set(pub.doc('plays/'+phone+'_'+d),{...x,ts})})}
+ catch(e){$('go').disabled=false;$('msg').textContent=e.code=='used'||e.code=='permission-denied'?'❌ এই নাম্বার ২৪ ঘণ্টার মধ্যে একবার ব্যবহার হয়ে গেছে। পরে আবার চেষ্টা করুন।':'ইন্টারনেট বা সেটআপ সমস্যা: '+e.message;return}
  card(x)}
 function card(x){show(`${logo}<h3>আঙুল দিয়ে ঘষুন</h3><div id="box">${x.gift?`<b>🎉 অভিনন্দন!</b><img src="${G[x.gift]||LOGO}"><b>${esc(x.gift)}</b>`:'<span style="font-size:50px">🍀</span><b>Better luck next time</b><span>পরের বারে আবার চেষ্টা করুন</span>'}<canvas width="270" height="270"></canvas></div><p>কুপন নং: <b>${x.coupon}</b><br>গিফট পেলে দোকানে এই স্ক্রিন দেখান</p>${back}`);
  const c=document.querySelector('canvas'),g=c.getContext('2d');g.fillStyle='#aaa';g.fillRect(0,0,270,270);g.fillStyle='#4a1205';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('SCRATCH HERE',135,143);g.globalCompositeOperation='destination-out';
@@ -44,7 +47,7 @@ async function dash(){try{const q=await db.collection('plays').where('day','==',
  <div class="no"><button onclick="print()">⬇ PDF ডাউনলোড</button><button onclick="auth.signOut().then(home)">Logout</button>${back}</div>`)}
 async function edit(i){const r=rows[i],u={};for(const[k,l]of[['name','নাম'],['address','অ্যাড্রেস'],['gift','গিফট (না পেলে ফাঁকা)']]){const v=prompt(l,r[k]);if(v===null)return;u[k]=v.trim()}
  await db.collection('plays').doc(r.id).update(u);dash()}
-async function del(i){if(confirm(rows[i].name+' — ডিলিট করবেন? ডিলিট করলে এই নাম্বার আজ আবার খেলতে পারবে।')){await db.collection('plays').doc(rows[i].id).delete();dash()}}
+async function del(i){if(confirm(rows[i].name+' — ডিলিট করবেন? ডিলিট করলে এই নাম্বার আবার খেলতে পারবে।')){await db.doc('numbers/'+rows[i].phone).delete();await db.collection('plays').doc(rows[i].id).delete();dash()}}
 if(firebaseConfig.apiKey){const app=firebase.initializeApp(firebaseConfig);auth=app.auth();db=app.firestore();pub=firebase.initializeApp(firebaseConfig,'customer').firestore();start()}
 else show('<h3>সেটআপ বাকি: index.html-এ firebaseConfig বসান</h3>');
 

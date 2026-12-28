@@ -9,8 +9,17 @@ service cloud.firestore {
       allow get: if true;
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
     }
+    match /numbers/{phone} {
+      allow get: if true;
+      allow create: if phone.matches('[6-9][0-9]{9}')
+        && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time
+        && request.time > resource.data.ts + duration.value(24, 'h');
+      allow delete: if owner();
+    }
     match /plays/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name','phone','address','day','gift','coupon','ts'])
+      allow create: if getAfter(/databases/$(db)/documents/numbers/$(request.resource.data.phone)).data.ts == request.time
+        && request.resource.data.keys().hasOnly(['name','phone','address','day','gift','coupon','ts'])
         && request.resource.data.phone.matches('[6-9][0-9]{9}')
         && request.resource.data.day == (request.time.toMillis() + 19800000) / 86400000
         && id == request.resource.data.phone + '_' + string(request.resource.data.day)
