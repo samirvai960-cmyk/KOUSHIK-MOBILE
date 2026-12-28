@@ -5,29 +5,51 @@ service cloud.firestore {
       return request.auth != null
         && get(/databases/$(db)/documents/config/owner).data.uid == request.auth.uid;
     }
+    function today() {
+      return (request.time.toMillis() + 19800000) / 86400000;
+    }
+    function giftFor(n) {
+      return n % 50 != 0 ? ''
+        : (n / 50) % 10 == 5 ? 'নেকব্যান্ড'
+        : (n / 50) % 10 == 0 ? 'ল্যাপটপ ব্যাগ' : 'ননস্টিক কড়াই';
+    }
+    function lockedNow(phone) {
+      return getAfter(/databases/$(db)/documents/numbers/$(phone)).data.ts == request.time;
+    }
+    function playMatches(c) {
+      return getAfter(/databases/$(db)/documents/plays/$(c.phone + '_' + string(today()))).data.n == c.n;
+    }
     match /config/owner {
       allow get: if true;
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+    match /config/count {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['n', 'phone'])
+        && request.resource.data.n == 1
+        && lockedNow(request.resource.data.phone) && playMatches(request.resource.data);
+      allow update: if request.resource.data.keys().hasOnly(['n', 'phone'])
+        && request.resource.data.n == resource.data.n + 1
+        && lockedNow(request.resource.data.phone) && playMatches(request.resource.data);
     }
     match /numbers/{phone} {
       allow get: if true;
       allow create: if phone.matches('[6-9][0-9]{9}')
         && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time;
-      allow update: if request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time
-        && request.time > resource.data.ts + duration.value(24, 'h');
-      allow delete: if owner();
     }
     match /plays/{id} {
-      allow create: if getAfter(/databases/$(db)/documents/numbers/$(request.resource.data.phone)).data.ts == request.time
-        && request.resource.data.keys().hasOnly(['name','phone','address','day','gift','coupon','ts'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'address', 'day', 'n', 'gift', 'coupon', 'ts'])
         && request.resource.data.phone.matches('[6-9][0-9]{9}')
-        && request.resource.data.day == (request.time.toMillis() + 19800000) / 86400000
+        && request.resource.data.day == today()
         && id == request.resource.data.phone + '_' + string(request.resource.data.day)
         && request.resource.data.ts == request.time
         && request.resource.data.name.size() <= 60
         && request.resource.data.address.size() <= 150
         && request.resource.data.coupon.matches('KM-[0-9]{6}')
-        && request.resource.data.gift in ['', 'নেকব্যান্ড', 'ল্যাপটপ ব্যাগ', 'ননস্টিক কড়াই'];
+        && lockedNow(request.resource.data.phone)
+        && getAfter(/databases/$(db)/documents/config/count).data.n == request.resource.data.n
+        && getAfter(/databases/$(db)/documents/config/count).data.phone == request.resource.data.phone
+        && request.resource.data.gift == giftFor(request.resource.data.n);
       allow read, update, delete: if owner();
     }
   }
