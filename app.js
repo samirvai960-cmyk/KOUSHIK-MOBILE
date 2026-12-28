@@ -1,29 +1,16 @@
 // ===== FIREBASE CONFIG: নিচের লাইনটা আপনার কোড দিয়ে বদলান =====
 const firebaseConfig = {apiKey:"AIzaSyAb71OpEL5Wo-9OfqJGmR75BWiR92LkmHE",authDomain:"koushik-mobile.firebaseapp.com",projectId:"koushik-mobile",storageBucket:"koushik-mobile.firebasestorage.app",messagingSenderId:"211055449557",appId:"1:211055449557:web:08008b043ff2165b53195c"};
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyAb71OpEL5Wo-9OfqJGmR75BWiR92LkmHE",
-  authDomain: "koushik-mobile.firebaseapp.com",
-  projectId: "koushik-mobile",
-  storageBucket: "koushik-mobile.firebasestorage.app",
-  messagingSenderId: "211055449557",
-  appId: "1:211055449557:web:c82ff225c8b8cb8f53195c",
-  measurementId: "G-FPL7PVQ1X0"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// ===============================================================
+const G={'নেকব্যান্ড':'neckband.png','ল্যাপটপ ব্যাগ':'bag.png','ননস্টিক কড়াই':'cookware.png'},LOGO='logo.png',ME='photo.png';
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim(),show=h=>$('v').innerHTML=h;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>Math.floor((Date.now()+19800000)/864e5),iso=d=>new Date(d*864e5).toISOString().slice(0,10);
+const logo=`<img class="lg" src="${LOGO}">`,back='<p><a href="#" onclick="home()">← প্রথম পেজ</a></p>';
+let auth,db,pub,rows=[],day=today();
+const phoneOk=p=>/^[6-9]\d{9}$/.test(p);
 function home(){show(`<div class="band"><h2>কৌশিক মোবাইল শোরুম</h2></div><p><img class="me" src="${ME}"></p>${logo}<h3>🎁 স্ক্র্যাচ করুন, ভাগ্য পরীক্ষা করুন!</h3><button onclick="entry()">Scratch Card Start Now</button><a class="own" href="#" onclick="owner()">Owner Login</a>`)}
 function entry(){let s;try{s=JSON.parse(localStorage.km)}catch(e){}
- 
+ if(s&&s.day==today())return card(s);
  show(`${logo}<h3>আপনার তথ্য দিন</h3><input id="n" placeholder="নাম" maxlength="60"><input id="p" type="tel" placeholder="১০ সংখ্যার ফোন নাম্বার" maxlength="10"><input id="a" placeholder="অ্যাড্রেস" maxlength="150"><p>📅 ${new Date().toLocaleString('en-IN')}</p><button id="go" onclick="play()">স্ক্র্যাচ কার্ড খুলুন</button>${back}`)}
 async function play(){const name=val('n'),phone=val('p'),address=val('a');
  if(!name||!address||!phoneOk(phone))return alert('নাম, সঠিক ফোন নাম্বার ও অ্যাড্রেস দিন');
@@ -50,7 +37,8 @@ async function sign(isNew){const p=val('p'),w=$('w').value;if(!phoneOk(p))return
   if(!await isOwner())throw Error('এটা Owner অ্যাকাউন্ট নয়');dash()}
  catch(e){await auth.signOut();alert('হলো না। নাম্বার/পাসওয়ার্ড ও Firebase সেটআপ দেখুন।\n'+(e.code||e.message))}}
 async function start(){try{if(!await hasOwner())return owner()}catch(e){return owner()}home()}
-
+async function dash(){try{const q=await db.collection('plays').where('day','==',day).get();rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts)}catch(e){return alert(e.message)}
+ const won=rows.filter(r=>r.gift);
  show(`${logo}<h3>কৌশিক মোবাইল শোরুম — রিপোর্ট<br>${iso(day)}</h3><input class="no" type="date" value="${iso(day)}" onchange="if(this.value){day=Date.parse(this.value)/864e5;dash()}">
  <div class="st"><div><b>${rows.length}</b><br>স্ক্যান</div><div><b>${won.length}</b><br>গিফট</div><div><b>${rows.length-won.length}</b><br>পায়নি</div></div><p>${Object.keys(G).map(k=>k+': '+won.filter(r=>r.gift==k).length).join(' · ')}</p>
  <table><tr><th>সময়</th><th>নাম / ফোন / ঠিকানা</th><th>কুপন</th><th>গিফট</th><th class="no"></th></tr>${rows.map((r,i)=>`<tr><td>${r.ts.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.address)}</td><td>${esc(r.coupon)}</td><td>${esc(r.gift)||'—'}</td><td class="no"><button onclick="edit(${i})">✏️</button><button onclick="del(${i})">🗑️</button></td></tr>`).join('')}</table>
