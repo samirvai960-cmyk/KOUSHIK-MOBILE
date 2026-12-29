@@ -19,7 +19,7 @@ img{max-width:100%}.band{background:linear-gradient(90deg,#d62828,#f4a100);color
 .me{width:100%;max-width:280px;display:block;margin:auto}.lg{display:block;width:200px;margin:8px auto;background:#fff;border-radius:22px;padding:8px}
 input{display:block;width:100%;padding:14px 18px;margin:10px 0;border:1.5px solid #d62828;border-radius:30px;font-size:16px;background:transparent;color:inherit}
 button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:30px;background:linear-gradient(90deg,#d62828,#f4a100);color:#fff;font-size:17px;font-weight:bold}
-a{color:#4a1205}.own{position:absolute;right:14px;bottom:10px;font-size:11px}.own::before{content:"V14 | ";color:#888}
+a{color:#4a1205}.own{position:absolute;right:14px;bottom:10px;font-size:11px}.own::before{content:"V17 | ";color:#888}
 .so{display:flex;gap:8px;margin-top:18px}.so a{flex:1;color:#fff;padding:10px 2px;border-radius:30px;font-size:13px;font-weight:bold;text-decoration:none}
 #box{position:relative;width:280px;height:280px;margin:18px auto;background:#fff;border:5px dashed #d62828;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none}
 #box img{max-width:170px;max-height:150px}canvas{position:absolute;inset:0;touch-action:none}
@@ -85,22 +85,37 @@ function render(total){
  const won=rows.filter(r=>r.gift);
  const t=r=>r.ts.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  show(`${logo}<h3>${I('chart')} ড্যাশবোর্ড<br><small>কৌশিক মোবাইল শোরুম · ${iso(day)}</small></h3><input class="no" type="date" value="${iso(day)}" onchange="if(this.value){day=Date.parse(this.value)/864e5;dash()}">
- <p id="live" class="no">শুরু থেকে মোট স্ক্যান: <b>${total}</b> · মোট গিফট: <b>${Math.floor(total/50)}</b><br>পরের গিফট আর <b>${50-total%50}</b> জন পরে</p><div class="st"><div><b>${rows.length}</b>স্ক্যান</div><div><b>${won.length}</b>গিফট</div><div><b>${rows.length-won.length}</b>পায়নি</div></div><p>${Object.keys(G).map(k=>k+': '+won.filter(r=>r.gift==k).length).join(' · ')}</p>
+ <div class="no"><input id="cq" inputmode="numeric" placeholder="কুপন নাম্বার, যেমন 123456" value="${esc(sq)}" oninput="sq=this.value"><button onclick="findCoupon()">কুপন সার্চ করুন</button><div id="sr">${sh}</div></div><p id="live" class="no">শুরু থেকে মোট স্ক্যান: <b>${total}</b> · মোট গিফট: <b>${Math.floor(total/50)}</b><br>পরের গিফট আর <b>${50-total%50}</b> জন পরে</p><div class="st"><div><b>${rows.length}</b>স্ক্যান</div><div><b>${won.length}</b>গিফট</div><div><b>${rows.length-won.length}</b>পায়নি</div></div><p>${Object.keys(G).map(k=>k+': '+won.filter(r=>r.gift==k).length).join(' · ')}</p>
  <div class="no">${rows.map((r,i)=>`<div class="li"><span><b>${esc(r.name)} · ${esc(r.phone)}</b><br>${esc(r.address)}<br>${esc(r.gift)||'Better luck'} · ${esc(r.coupon)} · ${t(r)}</span><span><button onclick="edit(${i})">${I('edit')}</button><button onclick="del(${i})">${I('trash')}</button></span></div>`).join('')}</div>
  <table><tr><th>সময়</th><th>নাম / ফোন / ঠিকানা</th><th>কুপন</th><th>গিফট</th></tr>${rows.map(r=>`<tr><td>${t(r)}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.address)}</td><td>${esc(r.coupon)}</td><td>${esc(r.gift)||'—'}</td></tr>`).join('')}</table>
- <div class="no"><button onclick="print()">${I('down')} PDF ডাউনলোড</button><button onclick="auth.signOut().then(home)">Logout</button>${back}</div>`)}
+ <div class="no"><button onclick="print()">${I('down')} PDF ডাউনলোড</button><button onclick="home()">Logout</button>${back}</div>`)}
 async function edit(i){const r=rows[i],u={};for(const[k,l]of[['name','নাম'],['address','অ্যাড্রেস'],['gift','গিফট (না পেলে ফাঁকা)']]){const v=prompt(l,r[k]);if(v===null)return;u[k]=v.trim()}
  await db.collection('plays').doc(r.id).update(u);dash()}
 async function del(i){if(confirm(rows[i].name+' — ডিলিট করবেন? ডিলিট করলেও এই নাম্বার আর খেলতে পারবে না।')){await db.collection('plays').doc(rows[i].id).delete();dash()}}
-if(firebaseConfig.apiKey){const app=firebase.initializeApp(firebaseConfig);auth=app.auth();db=app.firestore();pub=firebase.initializeApp(firebaseConfig,'customer').firestore();start()}
+if(firebaseConfig.apiKey){const app=firebase.initializeApp(firebaseConfig);auth=app.auth();auth.setPersistence('none').then(()=>auth.signOut());db=app.firestore();pub=firebase.initializeApp(firebaseConfig,'customer').firestore();start()}
 else show('<h3>সেটআপ বাকি: index.html-এ firebaseConfig বসান</h3>');
 
 
-// প্রতি ৫০ জনে ১টা গিফট; প্রতি ১০টা গিফটের ৮টা কড়াই, ১টা নেকব্যান্ড, ১টা ব্যাগ
-function giftFor(n){if(n%50)return '';const k=n/50;return k%10==5?'নেকব্যান্ড':k%10==0?'ল্যাপটপ ব্যাগ':'ননস্টিক কড়াই'}
+// প্রতি ৫০ জনে ১টা গিফট; প্রতি ১০টা গিফটের ৮টা ব্যাগ, ১টা নেকব্যান্ড, ১টা কড়াই
+function giftFor(n){if(n%50)return '';const k=n/50;return k%10==5?'নেকব্যান্ড':k%10==0?'ননস্টিক কড়াই':'ল্যাপটপ ব্যাগ'}
 const seen=new Set(),FOLLOW=[['Facebook','#1877f2','https://fb.openinapp.co/pm54h'],['YouTube','#e00000','https://yt.openinapp.co/l12kn'],['Instagram','#c32aa3','https://insta.openinapp.co/xe1id']];
 function follow(){if(seen.size==3)return entry();
  show(`<img class="me" style="max-width:170px" src="${ME}">${logo}<h3>প্রথমে আমাদের ৩টে পেজ ফলো করুন</h3><div class="fw">${FOLLOW.map(([n,c,u])=>`<a style="display:block;background:${c};color:#fff;padding:14px;margin:10px 0;border-radius:30px;font-weight:bold;text-decoration:none" href="${u}" target="_blank" rel="noopener" onclick="seen.add('${n}');mark(this)">${n} ফলো করুন</a>`).join('')}</div><button id="nx" disabled style="opacity:.4" onclick="entry()">এগিয়ে যান</button>${back}`)}
 function mark(a){a.style.opacity=.55;if(seen.size==3){$('nx').disabled=false;$('nx').style.opacity=1}}
+
+// Owner stays logged in only while working: first page, reload, close, or 1 minute away logs out
+const showHome=home; home=function(){if(stop){stop();stop=null}sq=sh='';if(auth&&auth.currentUser)auth.signOut();showHome()};
+let leftAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leftAt=Date.now();
+ else if(leftAt&&Date.now()-leftAt>60000&&auth&&auth.currentUser)auth.signOut().then(showHome)});
+
+var sq='',sh='';
+async function findCoupon(){sq=val('cq');const d=sq.replace(/\D/g,'');
+ if(d.length!=6){sh='<p>৬ সংখ্যার কুপন নাম্বার দিন</p>'}else{
+  try{const q=await db.collection('plays').where('coupon','==','KM-'+d).get();
+   sh=q.docs.length?q.docs.map(x=>x.data()).map(r=>`<p style="border:2px solid #d62828;border-radius:16px;padding:10px;text-align:left"><b>${esc(r.coupon)}</b><br>তারিখ: ${iso(r.day)}<br>নাম: ${esc(r.name)}<br>ফোন: ${esc(r.phone)}<br>অ্যাড্রেস: ${esc(r.address)}<br>গিফট: <b>${esc(r.gift)||'পায়নি'}</b></p>`).join(''):'<p>এই কুপন নাম্বার পাওয়া যায়নি</p>'}
+  catch(e){sh='<p>'+esc(e.message)+'</p>'}}
+ $('sr').innerHTML=sh}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 </script></body></html>
