@@ -15,7 +15,8 @@ service cloud.firestore {
     function giftFor(n) {
       return n % 100 != 0 ? ''
         : (n / 100) % 10 == 5 ? 'নেকব্যান্ড'
-        : (n / 100) % 10 == 0 ? 'ল্যাপটপ ব্যাগ' : 'ননস্টিক কড়াই';
+        : (n / 100) % 10 == 0 ? 'ল্যাপটপ ব্যাগ'
+        : (n / 100) % 10 == 3 ? 'ননস্টিক কড়াই' : 'কফি মগ';
     }
     function lockedNow(phone) {
       return getAfter(/databases/$(db)/documents/numbers/$(phone)).data.ts == request.time;
