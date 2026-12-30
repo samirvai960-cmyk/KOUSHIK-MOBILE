@@ -19,7 +19,7 @@ img{max-width:100%}.band{background:linear-gradient(90deg,#d62828,#f4a100);color
 .me{width:100%;max-width:280px;display:block;margin:auto}.lg{display:block;width:200px;margin:8px auto;background:#fff;border-radius:22px;padding:8px}
 input{display:block;width:100%;padding:14px 18px;margin:10px 0;border:1.5px solid #d62828;border-radius:30px;font-size:16px;background:transparent;color:inherit}
 button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:30px;background:linear-gradient(90deg,#d62828,#f4a100);color:#fff;font-size:17px;font-weight:bold}
-a{color:#4a1205}.own{position:absolute;right:14px;bottom:10px;font-size:11px}.own::before{content:"V19 | ";color:#888}
+a{color:#4a1205}.own{position:absolute;right:14px;bottom:10px;font-size:11px}.own::before{content:"V20 | ";color:#888}
 .so{display:flex;gap:8px;margin-top:18px}.so a{flex:1;color:#fff;padding:10px 2px;border-radius:30px;font-size:13px;font-weight:bold;text-decoration:none}
 #box{position:relative;width:280px;height:280px;margin:18px auto;background:#fff;border:5px dashed #d62828;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none}
 #box img{max-width:170px;max-height:150px}canvas{position:absolute;inset:0;touch-action:none}
@@ -87,7 +87,7 @@ function render(total){
  show(`${logo}<h3>${I('chart')} ড্যাশবোর্ড<br><small>কৌশিক মোবাইল শোরুম · ${iso(day)}</small></h3><input class="no" type="date" value="${iso(day)}" onchange="if(this.value){day=Date.parse(this.value)/864e5;dash()}">
  <div class="no"><input id="cq" inputmode="numeric" placeholder="কুপন নাম্বার, যেমন 123456" value="${esc(sq)}" oninput="sq=this.value"><button onclick="findCoupon()">কুপন সার্চ করুন</button><div id="sr">${sh}</div></div><p id="live" class="no">শুরু থেকে মোট স্ক্যান: <b>${total}</b> · মোট গিফট: <b>${Math.floor(total/50)}</b><br>পরের গিফট আর <b>${50-total%50}</b> জন পরে</p><div class="st"><div><b>${rows.length}</b>স্ক্যান</div><div><b>${won.length}</b>গিফট</div><div><b>${rows.length-won.length}</b>পায়নি</div></div><p>${Object.keys(G).map(k=>k+': '+won.filter(r=>r.gift==k).length).join(' · ')}</p>
  <div class="no">${rows.map((r,i)=>`<div class="li"><span><b>${esc(r.name)} · ${esc(r.phone)}</b><br>${esc(r.address)}<br>${esc(r.gift)||'Better luck'} · ${esc(r.coupon)} · ${t(r)}</span><span><button onclick="edit(${i})">${I('edit')}</button><button onclick="del(${i})">${I('trash')}</button></span></div>`).join('')}</div>
- <table><tr><th>সময়</th><th>নাম / ফোন / ঠিকানা</th><th>কুপন</th><th>গিফট</th></tr>${rows.map(r=>`<tr><td>${t(r)}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.address)}</td><td>${esc(r.coupon)}</td><td>${G[r.gift]?`<img style="display:block;width:60px;height:60px;object-fit:contain;margin:auto" src="${G[r.gift]}">`:''}${esc(r.gift)||'—'}</td></tr>`).join('')}</table>
+ <table><tr><th>সময়</th><th>নাম / ফোন / ঠিকানা</th><th>কুপন</th><th>গিফট</th></tr>${rows.map(r=>`<tr><td>${t(r)}</td><td>${esc(r.name)}<br>${esc(r.phone)}<br>${esc(r.address)}</td><td>${esc(r.coupon)}</td><td>${G[r.gift]?`<img style="display:block;width:110px;height:110px;object-fit:contain;margin:auto" src="${G[r.gift]}">`:''}${esc(r.gift)||'—'}</td></tr>`).join('')}</table>
  <div class="no"><button onclick="print()">${I('down')} PDF ডাউনলোড</button><button onclick="home()">Logout</button>${back}</div>`)}
 async function edit(i){const r=rows[i],u={};for(const[k,l]of[['name','নাম'],['address','অ্যাড্রেস'],['gift','গিফট (না পেলে ফাঁকা)']]){const v=prompt(l,r[k]);if(v===null)return;u[k]=v.trim()}
  await db.collection('plays').doc(r.id).update(u);dash()}
@@ -117,5 +117,16 @@ async function findCoupon(){sq=val('cq');const d=sq.replace(/\D/g,'');
   catch(e){sh='<p>'+esc(e.message)+'</p>'}}
  $('sr').innerHTML=sh}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
+// খোলা: বিকেল ৪:০০ থেকে রাত ১০:৩০ (ভারতীয় সময়)
+function isOpen(ms=Date.now()){const m=Math.floor(((ms+19800000)%864e5)/6e4);return m>=960&&m<=1350}
+const openHome=home,openFollow=follow,openEntry=entry,openPlay=play;
+home=function(){openHome();const b=$('v').querySelector('button');
+ if(!isOpen()){b.disabled=true;b.style.opacity=.5;b.textContent='এখন বন্ধ আছে';b.insertAdjacentHTML('afterend','<p id="shut"><b>প্রতিদিন বিকেল ৪:০০ থেকে রাত ১০:৩০ পর্যন্ত খোলা</b></p>')}};
+follow=function(){isOpen()?openFollow():home()};
+entry=function(){isOpen()?openEntry():home()};
+play=function(){isOpen()?openPlay():home()};
+let wasOpen=isOpen();
+setInterval(()=>{const o=isOpen();if(o!=wasOpen){wasOpen=o;if($('v').querySelector('.so'))home()}},15000);
 
 </script></body></html>

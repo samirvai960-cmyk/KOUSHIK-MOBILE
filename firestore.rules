@@ -8,6 +8,10 @@ service cloud.firestore {
     function today() {
       return (request.time.toMillis() + 19800000) / 86400000;
     }
+    function isOpen() {
+      return ((request.time.toMillis() + 19800000) % 86400000) / 60000 >= 960
+        && ((request.time.toMillis() + 19800000) % 86400000) / 60000 <= 1350;
+    }
     function giftFor(n) {
       return n % 50 != 0 ? ''
         : (n / 50) % 10 == 5 ? 'নেকব্যান্ড'
@@ -46,6 +50,7 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 60
         && request.resource.data.address.size() <= 150
         && request.resource.data.coupon.matches('KM-[0-9]{6}')
+        && isOpen()
         && lockedNow(request.resource.data.phone)
         && getAfter(/databases/$(db)/documents/config/count).data.n == request.resource.data.n
         && getAfter(/databases/$(db)/documents/config/count).data.phone == request.resource.data.phone
