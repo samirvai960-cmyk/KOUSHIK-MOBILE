@@ -13,9 +13,9 @@ service cloud.firestore {
         && ((request.time.toMillis() + 19800000) % 86400000) / 60000 <= 1350;
     }
     function giftFor(n) {
-      return n % 50 != 0 ? ''
-        : (n / 50) % 10 == 5 ? 'নেকব্যান্ড'
-        : (n / 50) % 10 == 0 ? 'ল্যাপটপ ব্যাগ' : 'ননস্টিক কড়াই';
+      return n % 100 != 0 ? ''
+        : (n / 100) % 10 == 5 ? 'নেকব্যান্ড'
+        : (n / 100) % 10 == 0 ? 'ল্যাপটপ ব্যাগ' : 'ননস্টিক কড়াই';
     }
     function lockedNow(phone) {
       return getAfter(/databases/$(db)/documents/numbers/$(phone)).data.ts == request.time;
